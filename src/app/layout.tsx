@@ -91,6 +91,18 @@ j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
 })(window,document,'script','dataLayer','GTM-MBQCBC45');`}
         </Script>
         {/* End Google Tag Manager */}
+        {/* Google Ads Tracking (GTM-NWZ7GQ47) */}
+        <Script
+          id="google-ads-gtm"
+          src="https://www.googletagmanager.com/gtm.js?id=GTM-NWZ7GQ47"
+          strategy="afterInteractive"
+        />
+        <Script id="google-ads-gtag" strategy="afterInteractive">
+          {`window.dataLayer = window.dataLayer || [];
+function gtag(){window.dataLayer.push(arguments);}
+gtag('js', new Date());`}
+        </Script>
+        {/* End Google Ads Tracking */}
         {gscVerification ? (
           <meta name="google-site-verification" content={gscVerification} />
         ) : null}
