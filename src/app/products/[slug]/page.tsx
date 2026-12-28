@@ -10,9 +10,8 @@ import Settings, { ISettings } from '@/models/Settings';
 import ImageCarousel from '@/components/products/ImageCarousel';
 import ProductTabs from '@/components/products/ProductTabs';
 import { Metadata } from 'next';
-import { Download, ChevronRight, Hash, ShieldCheck } from 'lucide-react';
+import { ChevronRight, Check, Star } from 'lucide-react';
 import Link from 'next/link';
-import * as motion from 'framer-motion/client';
 import CatalogButton from '@/components/products/CatalogButton';
 import PageBanner from '@/components/ui/PageBanner';
 import ProductRange from '@/components/home/ProductRange';
@@ -104,6 +103,9 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
   /* ─── JSON-LD Structured Data ───────────────────────────── */
   const reviews: { author: string; rating: number; comment: string; date?: string; images?: string[] }[] = JSON.parse(JSON.stringify(rawReviews ?? []));
   const faqs: { question: string; answer: string }[] = JSON.parse(JSON.stringify(rawFaqs ?? []));
+  const averageRating = reviews.length > 0
+    ? Number((reviews.reduce((sum, r) => sum + (r.rating ?? 0), 0) / reviews.length).toFixed(1))
+    : 0;
 
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://labzenix.com';
   const productUrl = `${siteUrl}/products/${product.slug}`;
@@ -397,7 +399,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       <Link
                         key={app._id.toString()}
                         href={`/applications?category=${app.slug}`}
-                        className="text-[9px] font-bold text-gray-500 uppercase tracking-widest px-3 py-1 bg-gray-50 border border-gray-100 hover:border-primary hover:text-primary transition-all"
+                        className="text-[9px] font-bold text-gray-500 uppercase tracking-widest px-3 py-1 rounded-[5px] bg-gray-50 border border-gray-100 hover:border-primary hover:text-primary transition-all"
                       >
                         {app.name}
                       </Link>
@@ -418,32 +420,97 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 <div className="py-1">
                   <p className="text-gray-600 leading-relaxed font-medium text-sm sm:text-base">
                     {(() => {
-                      const stripHtml = (html: string) => (html || '').replace(/<[^>]*>?/gm, '').trim();
+                      const stripHtml = (html: string) =>
+                        (html || '').replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
                       const plainDesc = stripHtml(product.description);
-                      return plainDesc.length > 200 ? `${plainDesc.substring(0, 200)}...` : plainDesc;
+                      if (plainDesc.length <= 200) return plainDesc;
+                      const sentenceEnd = plainDesc.slice(180, 320).search(/[.!?](?:\s|$)/);
+                      if (sentenceEnd !== -1) {
+                        return plainDesc.slice(0, 180 + sentenceEnd + 1);
+                      }
+                      const truncated = plainDesc.slice(0, 220);
+                      const lastSpace = truncated.lastIndexOf(' ');
+                      return (lastSpace > 0 ? truncated.slice(0, lastSpace) : truncated).replace(/[,;:\s]+$/, '');
                     })()}
                   </p>
                 </div>
               )}
 
               {/* Key Information Grid */}
-              <div className="grid grid-cols-2 gap-4 sm:gap-8 py-4 sm:py-6 border-y border-gray-100">
-                {product.modelNumber && (
-                  <div className="space-y-1">
-                    <p className="text-[10px] text-gray-400 font-black uppercase tracking-[0.2em] flex items-center gap-2">
-                      <Hash className="w-3 h-3 text-primary" />
-                      Model
-                    </p>
-                    <p className="text-base sm:text-xl font-black text-secondary tracking-tight break-all">{product.modelNumber}</p>
-                  </div>
+              <div className="space-y-3 py-4 sm:py-6 border-y border-gray-100">
+                {reviews.length > 0 && (
+                  <a
+                    href="#reviews"
+                    className="inline-flex items-center gap-2.5 px-3.5 py-2 rounded-[5px] bg-amber-50/80 border border-amber-200/70 hover:border-amber-400 hover:bg-amber-50 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 group"
+                  >
+                    <span className="text-xs font-semibold text-gray-600">Rating :</span>
+                    <span className="flex items-center gap-0.5">
+                      {[1, 2, 3, 4, 5].map((star) => (
+                        <Star
+                          key={star}
+                          className={`w-4 h-4 transition-transform duration-200 group-hover:scale-105 ${star <= Math.round(averageRating)
+                            ? 'fill-amber-400 text-amber-400'
+                            : 'fill-gray-200 text-gray-200'
+                            }`}
+                        />
+                      ))}
+                    </span>
+                    <span className="text-xs font-bold text-secondary">
+                      {averageRating} of 5
+                    </span>
+                  </a>
                 )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[5px] bg-slate-50/90 border border-slate-200/80 hover:border-primary/40 hover:bg-blue-50/40 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 group">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white shrink-0 transition-transform duration-200 group-hover:scale-110">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                    <span className="text-xs sm:text-sm text-gray-600 min-w-0 break-words">
+                      Shipping Area:{' '}
+                      <span className="font-bold text-secondary">All over the world</span>
+                    </span>
+                  </div>
+
+                  {product.modelNumber && (
+                    <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[5px] bg-slate-50/90 border border-slate-200/80 hover:border-primary/40 hover:bg-blue-50/40 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 group">
+                      <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white shrink-0 transition-transform duration-200 group-hover:scale-110">
+                        <Check className="w-3.5 h-3.5 stroke-[3]" />
+                      </span>
+                      <span className="text-xs sm:text-sm text-gray-600 min-w-0 break-words">
+                        Model:{' '}
+                        <span className="font-bold text-secondary">{product.modelNumber}</span>
+                      </span>
+                    </div>
+                  )}
+
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[5px] bg-slate-50/90 border border-slate-200/80 hover:border-primary/40 hover:bg-blue-50/40 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 group">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white shrink-0 transition-transform duration-200 group-hover:scale-110">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                    <span className="text-xs sm:text-sm text-gray-600 min-w-0 break-words">
+                      Brand:{' '}
+                      <span className="font-bold text-secondary">LabZenix</span>
+                    </span>
+                  </div>
+
+                  <div className="flex items-center gap-2.5 px-3.5 py-2.5 rounded-[5px] bg-slate-50/90 border border-slate-200/80 hover:border-emerald-400/50 hover:bg-emerald-50/40 hover:shadow-sm hover:-translate-y-0.5 transition-all duration-200 group">
+                    <span className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-white shrink-0 transition-transform duration-200 group-hover:scale-110">
+                      <Check className="w-3.5 h-3.5 stroke-[3]" />
+                    </span>
+                    <span className="text-xs sm:text-sm text-gray-600 min-w-0 break-words">
+                      Availability:{' '}
+                      <span className="font-bold text-emerald-600">In Stock</span>
+                    </span>
+                  </div>
+                </div>
               </div>
 
               {/* Social Media Links */}
               {settings && settings.social && (
-                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-6 py-4 sm:py-6 border-b border-gray-100">
-                  <p className="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em]">Follow our updates:</p>
-                  <div className="flex items-center gap-3 sm:gap-6">
+                <div className="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-5 px-4 py-3 bordered rounded-[5px] bg-slate-50/90">
+                  <p className="text-[10px] font-black text-gray-500 uppercase tracking-[0.2em] shrink-0">Follow our updates:</p>
+                  <div className="flex items-center flex-wrap gap-3">
                     {[
                       {
                         key: 'facebook',
@@ -452,7 +519,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                             <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" />
                           </svg>
                         ),
-                        hover: 'hover:bg-[#1877F2]'
+                        colors: 'bg-[#1877F2]/10 text-[#1877F2] hover:bg-[#1877F2] hover:text-white'
                       },
                       {
                         key: 'linkedin',
@@ -461,7 +528,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                             <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" /><rect width="4" height="12" x="2" y="9" /><circle cx="4" cy="4" r="2" />
                           </svg>
                         ),
-                        hover: 'hover:bg-[#0A66C2]'
+                        colors: 'bg-[#0A66C2]/10 text-[#0A66C2] hover:bg-[#0A66C2] hover:text-white'
                       },
                       {
                         key: 'instagram',
@@ -470,7 +537,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                             <rect width="20" height="20" x="2" y="2" rx="5" ry="5" /><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" /><line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
                           </svg>
                         ),
-                        hover: 'hover:bg-gradient-to-tr hover:from-[#f09433] hover:via-[#dc2743] hover:to-[#bc1888]'
+                        colors: 'bg-[#E1306C]/10 text-[#E1306C] hover:bg-[#E1306C] hover:text-white'
                       },
                       {
                         key: 'twitter',
@@ -479,7 +546,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                             <path d="M22 4s-.7 2.1-2 3.4c1.6 10-9.4 17.3-18 11.6 2.2.1 4.4-.6 6-2C3 15.5.5 9.6 3 5c2.2 2.6 5.6 4.1 9 4-.9-4.2 4-6.6 7-3.8 1.1 0 3-1.2 3-1.2z" />
                           </svg>
                         ),
-                        hover: 'hover:bg-[#1DA1F2]'
+                        colors: 'bg-[#1DA1F2]/10 text-[#1DA1F2] hover:bg-[#1DA1F2] hover:text-white'
                       }
                     ].map((social) => {
                       if (!settings) return null;
@@ -487,18 +554,16 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                       if (!url) return null;
                       const Icon = social.icon;
                       return (
-                        <motion.a
+                        <a
                           key={social.key}
                           href={url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          whileHover={{ scale: 1.1, y: -2 }}
-                          whileTap={{ scale: 0.95 }}
-                          className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 border border-gray-100 text-gray-400 transition-all duration-300 hover:text-white hover:border-transparent ${social.hover} shadow-sm bg-white hover:shadow-xl`}
+                          className={`flex items-center justify-center w-9 h-9 sm:w-10 sm:h-10 rounded-full transition-colors duration-200 ${social.colors}`}
                           title={social.key.charAt(0).toUpperCase() + social.key.slice(1)}
                         >
-                          <Icon className="w-4 h-4 sm:w-5 sm:h-5" />
-                        </motion.a>
+                          <Icon className="w-4 h-4 sm:w-[18px] sm:h-[18px]" />
+                        </a>
                       );
                     })}
                   </div>
@@ -507,7 +572,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
 
               {/* CTA Buttons */}
               <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
-                <Link href="/contact" className="flex items-center justify-center px-6 py-3.5 sm:px-8 sm:py-4 bg-primary text-white font-black uppercase tracking-widest text-xs sm:text-sm hover:bg-secondary transition-all shadow-lg active:scale-95 flex-1 text-center">
+                <Link href="/contact" className="flex items-center justify-center px-6 py-3.5 sm:px-8 sm:py-4 rounded-[5px] bg-primary text-white font-black uppercase tracking-widest text-xs sm:text-sm hover:bg-secondary transition-all shadow-lg active:scale-95 flex-1 text-center">
                   Contact Now
                 </Link>
                 {category && category.catalogUrl && (
@@ -524,23 +589,21 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
       </div>
 
       {/* Product Tabs Section */}
-      <div className="border-t border-gray-200">
-        <ProductTabs
-          product={{
-            _id: product._id.toString(),
-            slug: product.slug,
-            title: product.title,
-            description: product.description,
-            specificationText: product.specificationText,
-            specs: product.specs,
-            features: product.features,
-            featuresText: product.featuresText,
-            youtubeUrl: product.youtubeUrl,
-            reviews: reviews,
-            faqs: faqs,
-          }}
-        />
-      </div>
+      <ProductTabs
+        product={{
+          _id: product._id.toString(),
+          slug: product.slug,
+          title: product.title,
+          description: product.description,
+          specificationText: product.specificationText,
+          specs: product.specs,
+          features: product.features,
+          featuresText: product.featuresText,
+          youtubeUrl: product.youtubeUrl,
+          reviews: reviews,
+          faqs: faqs,
+        }}
+      />
 
       {/* Related Products */}
       {product.category && (

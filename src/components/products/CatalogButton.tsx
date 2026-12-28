@@ -17,7 +17,7 @@ export default function CatalogButton({ productName, productId, catalogUrl }: Ca
     <>
       <button 
         onClick={() => setIsModalOpen(true)}
-        className="flex items-center justify-center px-8 py-4 border-2 border-secondary text-secondary font-black uppercase tracking-widest text-sm hover:bg-secondary hover:text-white transition-all active:scale-95 flex-1 sm:flex-none"
+        className="flex items-center justify-center px-8 py-4 rounded-[5px] border-2 border-secondary text-secondary font-black uppercase tracking-widest text-sm hover:bg-secondary hover:text-white transition-all active:scale-95 flex-1 sm:flex-none"
       >
         <Download className="w-4 h-4 mr-2" />
         <span>Download Catalog</span>

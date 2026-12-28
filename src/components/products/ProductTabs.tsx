@@ -137,14 +137,22 @@ export default function ProductTabs({ product }: ProductTabsProps) {
   };
 
   return (
-    <div className="w-full">
-      {/* Tab Nav - Google-indexable crawlable links with role="tablist" */}
-      <div 
-        style={{ top: 'var(--header-height, 104px)' }}
-        className="overflow-x-auto sticky top-[104px] sm:top-[118px] md:top-[124px] lg:top-[130px] xl:top-[134px] z-20 bg-white border-b border-gray-200 shadow-sm"
+    <div className="w-full sm:w-[90%] mx-auto px-[5px] sm:px-4 pb-8 sm:pb-12 lg:pb-16">
+      <div
+        style={{
+          borderRadius: '5px',
+          border: '1px solid #e5e7eb',
+          borderTop: '4px solid transparent',
+          backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
+          backgroundOrigin: 'border-box',
+          backgroundClip: 'padding-box, border-box',
+          boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
+        }}
+        className="bg-white overflow-hidden"
       >
-        <div className="w-full sm:w-[90%] mx-auto px-[5px] sm:px-4">
-          <nav className="flex min-w-max" role="tablist" aria-label="Product Sections">
+        {/* Tab Nav — Same container & background as content panels, crawlable links with role="tablist" */}
+        <div className="overflow-x-auto border-b border-gray-100 bg-white px-3 sm:px-5 py-3 sm:py-4">
+          <nav className="flex items-center gap-2 min-w-max" role="tablist" aria-label="Product Sections">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -158,13 +166,13 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                   aria-controls={tab.id}
                   onClick={(e) => handleTabClick(e, tab.id)}
                   className={[
-                    'flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-5 py-3 sm:py-4 text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest whitespace-nowrap cursor-pointer',
-                    'transition-all duration-200 border-b-2 focus:outline-none',
+                    'flex items-center gap-1.5 sm:gap-2 px-3.5 sm:px-4 py-2 sm:py-2.5 rounded-[5px] border text-[11px] sm:text-xs font-black uppercase tracking-wider sm:tracking-widest whitespace-nowrap cursor-pointer',
+                    'transition-all duration-200 focus:outline-none',
                     isActive
                       ? tab.id === 'quote'
-                        ? 'bg-secondary text-white border-secondary'
-                        : 'bg-primary text-white border-primary'
-                      : 'bg-white text-gray-500 border-transparent hover:bg-primary/5 hover:text-primary',
+                        ? 'bg-secondary text-white border-secondary shadow-sm'
+                        : 'bg-primary text-white border-primary shadow-sm'
+                      : 'bg-white text-gray-600 border-gray-200/80 hover:bg-primary/10 hover:text-primary hover:border-primary/30 hover:-translate-y-0.5 hover:shadow-sm',
                   ].join(' ')}
                 >
                   <Icon className="w-3.5 h-3.5 flex-shrink-0" />
@@ -174,24 +182,11 @@ export default function ProductTabs({ product }: ProductTabsProps) {
             })}
           </nav>
         </div>
-      </div>
 
-      {/* Tab Panels — All rendered in DOM for SEO crawlability with CSS visibility toggling */}
-      <div className="w-full sm:w-[90%] mx-auto px-[5px] sm:px-4 py-6 md:py-12">
+        {/* Tab Panels — All rendered in DOM for SEO crawlability with CSS visibility toggling */}
+        <div className="p-4 sm:p-6 md:p-8 bg-white">
 
-        <Panel id="overview" active={activeTab === 'overview'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="overview" active={activeTab === 'overview'}>
             <SectionHeader icon={<Box className="w-5 h-5" />} title="Product Overview & Applications" />
             {product.description && (
               <div
@@ -199,22 +194,9 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 dangerouslySetInnerHTML={{ __html: cleanSeoHtml(product.description, currentProductPath) }}
               />
             )}
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="specs" active={activeTab === 'specs'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="specs" active={activeTab === 'specs'}>
             <SectionHeader icon={<SettingsIcon className="w-5 h-5" />} title="Specifications" />
             {product.specificationText && product.specificationText.replace(/<[^>]*>?/gm, '').trim() !== '' ? (
               <div className="mt-6">
@@ -228,22 +210,9 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <EmptyState icon={<SettingsIcon className="w-10 h-10 text-gray-300" />} message="No specifications listed for this product yet." />
               </div>
             )}
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="features" active={activeTab === 'features'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="features" active={activeTab === 'features'}>
             <SectionHeader icon={<Zap className="w-5 h-5" />} title="Features" />
             {product.featuresText && product.featuresText.replace(/<[^>]*>?/gm, '').trim() !== '' ? (
               <div className="mt-6">
@@ -255,8 +224,8 @@ export default function ProductTabs({ product }: ProductTabsProps) {
             ) : product.features && product.features.length > 0 ? (
               <ul className="mt-6 grid grid-cols-1 gap-4">
                 {product.features.map((feature, i) => (
-                  <li key={i} className="flex items-center space-x-4 p-5 bg-gray-50 border border-gray-100 hover:border-primary/30 transition-all duration-300 hover:shadow-md group">
-                    <div className="w-10 h-10 bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
+                  <li key={i} className="flex items-center space-x-4 p-5 rounded-[5px] bg-gray-50 border border-gray-100 hover:border-primary/30 transition-all duration-300 hover:shadow-md group">
+                    <div className="w-10 h-10 rounded-[5px] bg-white border border-gray-200 flex items-center justify-center flex-shrink-0 text-primary group-hover:bg-primary group-hover:text-white transition-all duration-300">
                       <CheckCircle2 className="w-5 h-5" />
                     </div>
                     <span className="text-secondary font-bold text-sm tracking-tight">{feature}</span>
@@ -268,22 +237,9 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <EmptyState icon={<Zap className="w-10 h-10 text-gray-300" />} message="No features listed for this product yet." />
               </div>
             )}
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="video" active={activeTab === 'video'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="video" active={activeTab === 'video'}>
             <SectionHeader icon={<PlayCircle className="w-5 h-5" />} title="Product Video" />
             {product.youtubeUrl ? (
               <div className="mt-6 relative w-full bg-black rounded-lg overflow-hidden shadow-xl">
@@ -303,28 +259,15 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <EmptyState icon={<PlayCircle className="w-10 h-10 text-gray-300" />} message="No product video available yet." />
               </div>
             )}
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="reviews" active={activeTab === 'reviews'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="reviews" active={activeTab === 'reviews'}>
             <SectionHeader icon={<Star className="w-5 h-5" />} title="Customer Reviews" />
             <div className="mt-6">
               {reviews.length > 0 ? (
                 <div className="space-y-4">
                   {/* Average Rating Summary */}
-                  <div className="flex items-center gap-4 p-6 bg-gray-50 border border-gray-100 mb-6">
+                  <div className="flex items-center gap-4 p-6 rounded-[5px] bg-gray-50 border border-gray-100 mb-6">
                     <div className="text-5xl font-black text-secondary">
                       {(reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)}
                     </div>
@@ -344,9 +287,9 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                   </div>
                   {/* Individual reviews */}
                   {reviews.map((review, idx) => (
-                    <div key={idx} className="p-6 border border-gray-100 bg-white hover:border-primary/20 transition-all">
+                    <div key={idx} className="p-6 rounded-[5px] border border-gray-100 bg-white hover:border-primary/20 transition-all">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-9 h-9 bg-primary/10 text-primary font-black flex items-center justify-center text-sm">
+                        <div className="w-9 h-9 rounded-[5px] bg-primary/10 text-primary font-black flex items-center justify-center text-sm">
                           {review.author.charAt(0).toUpperCase()}
                         </div>
                         <div>
@@ -363,7 +306,7 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                       {review.images && review.images.length > 0 && (
                         <div className="flex gap-3 mt-4">
                           {review.images.map((img, i) => (
-                            <div key={i} className="relative w-20 h-20 border border-gray-200 p-0.5 bg-gray-50 overflow-hidden cursor-pointer hover:border-primary transition-colors">
+                            <div key={i} className="relative w-20 h-20 rounded-[5px] border border-gray-200 p-0.5 bg-gray-50 overflow-hidden cursor-pointer hover:border-primary transition-colors">
                               <Image
                                 src={img}
                                 fill
@@ -381,31 +324,18 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <EmptyState icon={<Star className="w-10 h-10 text-gray-300" />} message="No customer reviews yet. Check back soon." />
               )}
             </div>
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="faq" active={activeTab === 'faq'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #004aad 0%, #8b5cf6 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(0,74,173,0.08), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white"
-          >
+          <Panel id="faq" active={activeTab === 'faq'}>
             <SectionHeader icon={<HelpCircle className="w-5 h-5" />} title="Frequently Asked Questions" />
             <div className="mt-6">
               {faqs.length > 0 ? (
                 <div className="space-y-3">
                   {faqs.map((faq, idx) => (
-                    <div key={idx} className="border border-gray-100 bg-white hover:border-primary/20 transition-all">
+                    <div key={idx} className="rounded-[5px] border border-gray-100 bg-white hover:border-primary/20 transition-all">
                       <div className="p-6">
                         <p className="text-base font-black text-secondary mb-3 flex items-start gap-3">
-                          <span className="flex-shrink-0 w-6 h-6 bg-primary text-white text-[10px] font-black flex items-center justify-center mt-0.5">Q</span>
+                          <span className="flex-shrink-0 w-6 h-6 rounded-[5px] bg-primary text-white text-[10px] font-black flex items-center justify-center mt-0.5">Q</span>
                           {faq.question}
                         </p>
                         <p className="text-gray-700 font-medium text-sm leading-relaxed pl-9">{faq.answer}</p>
@@ -417,35 +347,24 @@ export default function ProductTabs({ product }: ProductTabsProps) {
                 <EmptyState icon={<HelpCircle className="w-10 h-10 text-gray-300" />} message="No FAQs available for this product yet." />
               )}
             </div>
-          </div>
-        </Panel>
+          </Panel>
 
-        <Panel id="quote" active={activeTab === 'quote'}>
-          <div
-            style={{
-              borderRadius: '5px',
-              border: '1px solid #e5e7eb',
-              borderTop: '4px solid transparent',
-              backgroundImage: 'linear-gradient(white, white), linear-gradient(90deg, #8b5cf6 0%, #004aad 100%)',
-              backgroundOrigin: 'border-box',
-              backgroundClip: 'padding-box, border-box',
-              boxShadow: '0 4px 24px rgba(139,92,246,0.10), 0 1px 4px rgba(0,0,0,0.04)',
-            }}
-            className="p-4 sm:p-6 md:p-8 bg-white max-w-2xl"
-          >
-            <div className="flex items-center space-x-2.5 sm:space-x-3 mb-6 sm:mb-8">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 bg-secondary text-white flex items-center justify-center flex-shrink-0">
-                <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
+          <Panel id="quote" active={activeTab === 'quote'}>
+            <div className="max-w-2xl">
+              <div className="flex items-center space-x-2.5 sm:space-x-3 mb-6 sm:mb-8">
+                <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[5px] bg-secondary text-white flex items-center justify-center flex-shrink-0">
+                  <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
+                </div>
+                <h2 className="text-lg sm:text-xl md:text-2xl font-black text-secondary uppercase tracking-tight">Request a Quote</h2>
               </div>
-              <h2 className="text-lg sm:text-xl md:text-2xl font-black text-secondary uppercase tracking-tight">Request a Quote</h2>
+              <p className="text-gray-500 font-medium text-sm sm:text-base mb-6 sm:mb-8">
+                Fill in your details below and our team will get back to you with a personalised quote.
+              </p>
+              <InquiryForm productId={product._id} productName={product.title} />
             </div>
-            <p className="text-gray-500 font-medium text-sm sm:text-base mb-6 sm:mb-8">
-              Fill in your details below and our team will get back to you with a personalised quote.
-            </p>
-            <InquiryForm productId={product._id} productName={product.title} />
-          </div>
-        </Panel>
+          </Panel>
 
+        </div>
       </div>
     </div>
   );
@@ -478,7 +397,7 @@ function Panel({ id, active, children }: { id: string; active: boolean; children
 function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }) {
   return (
     <div className="flex items-center space-x-2.5 sm:space-x-3">
-      <div className="w-8 h-8 sm:w-10 sm:h-10 bg-primary text-white flex items-center justify-center flex-shrink-0">
+      <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-[5px] bg-primary text-white flex items-center justify-center flex-shrink-0">
         {icon}
       </div>
       <h2 className="text-lg sm:text-xl md:text-2xl font-black text-secondary uppercase tracking-tight">{title}</h2>
@@ -488,7 +407,7 @@ function SectionHeader({ icon, title }: { icon: React.ReactNode; title: string }
 
 function EmptyState({ icon, message }: { icon: React.ReactNode; message: string }) {
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-center border border-dashed border-gray-200 bg-gray-50/50">
+    <div className="flex flex-col items-center justify-center py-16 text-center rounded-[5px] border border-dashed border-gray-200 bg-gray-50/50">
       {icon}
       <p className="mt-4 text-gray-400 font-medium text-sm">{message}</p>
     </div>
