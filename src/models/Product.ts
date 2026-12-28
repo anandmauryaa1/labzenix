@@ -5,6 +5,7 @@ export interface IProduct extends Document {
   title: string;
   modelNumber: string;
   slug: string;
+  shortDescription?: string;
   description: string;
   category: string;
   usage: 'Laboratory' | 'Production' | 'R&D';
@@ -28,8 +29,9 @@ export interface IProduct extends Document {
 const ProductSchema = new mongoose.Schema<IProduct>({
   title:       { type: String, required: [true, 'Product title is required'],   trim: true },
   modelNumber: { type: String, required: [true, 'Model number is required'],    trim: true },
-  slug:        { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
-  description: { type: String, required: [true, 'Description is required'],    trim: true },
+  slug:             { type: String, required: true, unique: true, lowercase: true, trim: true, index: true },
+  shortDescription: { type: String, default: '', trim: true, maxlength: [260, 'Short description should be 260 characters or fewer'] },
+  description:      { type: String, required: [true, 'Description is required'],    trim: true },
   category:    { type: String, required: [true, 'Category is required'],        trim: true, index: true },
   usage: {
     type: String,

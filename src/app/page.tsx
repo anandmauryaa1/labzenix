@@ -59,7 +59,7 @@ export default async function Home() {
       HeroSlide.find({}).sort({ order: 1 }).lean().exec(),
       ProductRangeModel.find({ active: true }).sort({ order: 1 }).lean().exec(),
       Product.find({})
-        .select('title slug modelNumber images category description views createdAt')
+        .select('title slug modelNumber images category shortDescription description views createdAt')
         .sort({ createdAt: -1, _id: -1 })
         .limit(10)
         .lean()

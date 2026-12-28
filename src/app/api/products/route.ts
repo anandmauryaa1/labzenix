@@ -15,7 +15,8 @@ const productSchema = z.object({
   title: z.string().min(1, 'Title is required').trim(),
   modelNumber: z.string().min(1, 'Model number is required').trim(),
   slug: z.string().min(1, 'Slug is required').trim(),
-  description: z.string().min(1, 'Description is required').trim(),
+  shortDescription: z.string().trim().min(1, 'Product description is required').max(260, 'Short description should be 260 characters or fewer'),
+  description: z.string().min(1, 'Overview is required').trim(),
   category: z.string().min(1, 'Category is required').trim(),
   usage: z.string().optional(),
   images: z.array(z.string()).optional(),
@@ -62,11 +63,11 @@ export async function GET(req: NextRequest) {
           query.category = { $regex: new RegExp(`^${regexPattern}$`, 'i') };
         }
 
-        let selectFields = '_id title modelNumber slug description category usage images features specs createdAt';
+        let selectFields = '_id title modelNumber slug shortDescription description category usage images features specs createdAt';
         let shouldPopulate = true;
 
         if (fieldsParam === 'card') {
-          selectFields = '_id title modelNumber slug category images description createdAt';
+          selectFields = '_id title modelNumber slug category images shortDescription description createdAt';
           shouldPopulate = false;
         }
 

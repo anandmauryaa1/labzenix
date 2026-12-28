@@ -13,6 +13,7 @@ export interface Product {
   modelNumber: string;
   images: string[];
   category: string;
+  shortDescription?: string;
   description: string;
   views?: number;
   createdAt?: string | Date;
@@ -336,7 +337,11 @@ function ProductCardItem({
                 {product.title}
               </h3>
               <p className="text-xs sm:text-sm text-gray-500 font-medium line-clamp-2 leading-relaxed">
-                {product.description ? product.description.replace(/<[^>]*>?/gm, '').trim() : ''}
+                {product.shortDescription?.trim()
+                  ? product.shortDescription.trim()
+                  : product.description
+                    ? product.description.replace(/<[^>]*>?/gm, '').trim()
+                    : ''}
               </p>
             </div>
 

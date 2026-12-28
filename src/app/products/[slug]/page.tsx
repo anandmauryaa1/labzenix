@@ -28,7 +28,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
     async () => {
       await dbConnect();
       return (await Product.findOne({ slug })
-        .select('title metaTitle metaDescription focusKeyword category modelNumber ogTitle ogDescription images')
+        .select('title metaTitle metaDescription shortDescription description focusKeyword category modelNumber ogTitle ogDescription images')
         .lean()) as unknown as IProduct | null;
     },
     600
@@ -38,7 +38,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
   const title = product.metaTitle || product.title;
   const stripHtml = (html: string) => (html || '').replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
-  const description = product.metaDescription || stripHtml(product.description).substring(0, 160) || '';
+  const description = product.metaDescription || product.shortDescription?.trim() || stripHtml(product.description).substring(0, 160) || '';
 
   return {
     title: `${title} | LabZenix`,
@@ -64,7 +64,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     async () => {
       await dbConnect();
       return (await Product.findOne({ slug })
-        .select('title modelNumber slug description category usage images features featuresText specificationText specs youtubeUrl metaTitle metaDescription focusKeyword ogTitle ogDescription applications views createdAt')
+        .select('title modelNumber slug shortDescription description category usage images features featuresText specificationText specs youtubeUrl metaTitle metaDescription focusKeyword ogTitle ogDescription applications views createdAt')
         .lean()) as unknown as IProduct | null;
     },
     300
@@ -415,11 +415,14 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
                 </h1>
               </div>
 
-              {/* Product Overview & Applications — description content */}
-              {product.description && (
+              {/* Product Short Description (falls back to clean excerpt of Overview) */}
+              {(product.shortDescription?.trim() || product.description) && (
                 <div className="py-1">
                   <p className="text-gray-600 leading-relaxed font-medium text-sm sm:text-base">
                     {(() => {
+                      if (product.shortDescription && product.shortDescription.trim().length > 0) {
+                        return product.shortDescription.trim();
+                      }
                       const stripHtml = (html: string) =>
                         (html || '').replace(/<[^>]*>?/gm, ' ').replace(/\s+/g, ' ').trim();
                       const plainDesc = stripHtml(product.description);

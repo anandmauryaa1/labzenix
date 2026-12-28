@@ -43,6 +43,7 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
     title: '',
     modelNumber: '',
     slug: '',
+    shortDescription: '',
     description: '',
     category: '',
     usage: 'Laboratory',
@@ -101,6 +102,7 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
             title: data.title || '',
             modelNumber: data.modelNumber || '',
             slug: data.slug || '',
+            shortDescription: data.shortDescription || '',
             description: data.description || '',
             category: data.category || '',
             usage: data.usage || 'Laboratory',
@@ -141,8 +143,11 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
     if (!snapshot.category) {
       newErrors.category = 'Category must be selected';
     }
+    if (!snapshot.shortDescription?.trim()) {
+      newErrors.shortDescription = 'Product description is required';
+    }
     if (!snapshot.description.trim()) {
-      newErrors.description = 'Product description is required';
+      newErrors.description = 'Product overview is required';
     }
     
     // Slug Validation
@@ -165,7 +170,7 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
       toast.error(`${errorCount} required field(s) missing. Please fill in all required information.`);
       
       // Auto-switch to the first tab with an error
-      if (newErrors.title || newErrors.modelNumber || newErrors.description || newErrors.slug) setActiveTab('details' as any); 
+      if (newErrors.title || newErrors.modelNumber || newErrors.shortDescription || newErrors.description || newErrors.slug) setActiveTab('details' as any); 
       else if (newErrors.metaTitle || newErrors.metaDescription) setActiveTab('seo');
       
       return false;
@@ -205,6 +210,7 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
           title: saved.title || '',
           modelNumber: saved.modelNumber || '',
           slug: saved.slug || '',
+          shortDescription: saved.shortDescription || '',
           description: saved.description || '',
           category: saved.category || '',
           usage: saved.usage || 'Laboratory',
@@ -525,18 +531,56 @@ export default function ProductForm({ params: paramsPromise }: { params: Promise
                   </div>
 
                   <div className="space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-gray-400">
+                        Product Description <span className="text-red-500">*</span>
+                      </label>
+                      <span
+                        className={`text-[10px] font-bold tabular-nums ${
+                          (form.shortDescription || '').length > 220
+                            ? 'text-amber-600'
+                            : (form.shortDescription || '').length >= 150
+                              ? 'text-emerald-600'
+                              : 'text-gray-400'
+                        }`}
+                      >
+                        {(form.shortDescription || '').length} / 200 chars (max 250)
+                      </span>
+                    </div>
+                    <textarea
+                      rows={3}
+                      required
+                      maxLength={250}
+                      value={form.shortDescription || ''}
+                      onChange={(e) => setForm({ ...form, shortDescription: e.target.value })}
+                      placeholder="Write a concise summary (~200 characters) displayed below the product title and on product cards..."
+                      className={`w-full px-4 py-3 text-sm text-secondary bg-white border rounded-[5px] focus:outline-none focus:ring-2 transition-all resize-y ${
+                        errors.shortDescription
+                          ? 'border-red-400 focus:border-red-500 focus:ring-red-100'
+                          : 'border-gray-200 focus:border-primary focus:ring-primary/10'
+                      }`}
+                    />
+                    {errors.shortDescription && (
+                      <p className="text-red-500 text-xs font-bold mt-1">{errors.shortDescription}</p>
+                    )}
+                    <p className="text-[10px] font-bold text-gray-400">
+                      Short plain-text description (~200 characters) shown right under the product title. Leave blank to fall back to the beginning of the Overview.
+                    </p>
+                  </div>
+
+                  <div className="space-y-2">
                     <label className="text-[10px] font-black uppercase tracking-widest text-gray-400">
-                      Product Description
+                      Product Overview
                     </label>
                     <RichTextEditor 
                       value={form.description || ''} 
                       onChange={(value) => setForm({...form, description: value})}
-                      placeholder="Provide a detailed description of the product, its features, and applications..."
+                      placeholder="Provide the detailed product overview, applications, and technical narrative shown in the Overview tab..."
                     />
                     {errors.description && (
                       <p className="text-red-500 text-xs font-bold mt-1">{errors.description}</p>
                     )}
-                    <p className="text-[10px] font-bold text-gray-400">This description appears on product listing and detail pages.</p>
+                    <p className="text-[10px] font-bold text-gray-400">Full rich-text content displayed inside the Overview tab on the product detail page.</p>
                   </div>
                 </div>
               )}
